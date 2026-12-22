@@ -85,12 +85,12 @@ Set these on the madAuth server and restart it:
 
 ```
 WEBHOOK_URL=https://abc123.lambda-url.eu-central-1.on.aws/
-WEBHOOK_EVENTS=email.send_verification,email.send_password_reset,email.send_signin_link,email.send_already_registered,email.send_password_reset_no_password
+WEBHOOK_EVENTS=email.send_verification,email.send_password_reset,email.send_signin_link,email.send_already_registered,email.send_password_reset_no_password,email.send_email_change,email.send_email_changed
 ```
 
 With `WebhookSecret`, the server keeps its `WEBHOOK_SECRET`; with madAuth's AWS template, set `webhookUrl` and `webhookEvents` in its `cdk.json`.
 
-`WEBHOOK_EVENTS` lists what this function handles: the five e-mails (`email.send_signin_link` is the passwordless e-mail link of madAuth 0.5; leave it out to keep that method off). With `SendSms=true`, add `sms.send_code` for the SMS codes. madAuth then sends nothing else to it. An e-mail or SMS type this function doesn't know (from a newer madAuth) is answered with an error, so madAuth doesn't count it as sent: update the function, or take the type out of the list.
+`WEBHOOK_EVENTS` lists what this function handles: the seven e-mails (`email.send_signin_link` is the passwordless e-mail link of madAuth 0.5; leave it out to keep that method off; `email.send_email_change` and `email.send_email_changed` let users change their address, since madAuth 0.7.14: leave them out on an older server, which refuses types it doesn't know). With `SendSms=true`, add `sms.send_code` for the SMS codes. madAuth then sends nothing else to it. An e-mail or SMS type this function doesn't know (from a newer madAuth) is answered with an error, so madAuth doesn't count it as sent: update the function, or take the type out of the list.
 
 **Upgrading madAuth to 0.5:** these are its names. A server from before sends `email.verify`, `email.reset`, `email.signin`, `email.already_registered`, `email.no_password` and `sms.code`, and this function sends those as well. So deploy this version first, then upgrade the server and rename its `WEBHOOK_EVENTS` (a 0.5 server with an old name in it refuses to start and says the new one).
 

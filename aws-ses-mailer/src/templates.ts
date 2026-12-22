@@ -70,6 +70,31 @@ export function signInMail(to: string, site: string, link: string, code: string)
   });
 }
 
+/** To the new address a user asked for (madAuth 0.7.14 or newer): the link and the code make it theirs. */
+export function emailChangeMail(to: string, site: string, link: string, code: string): Mail {
+  return render({
+    to,
+    subject: `Confirm your new e-mail address for ${site}`,
+    intro: `You asked to use this address for your account on ${site}. Use this link to confirm it, or enter the code where you asked.`,
+    action: 'Confirm this address',
+    link,
+    code,
+    outro: 'The link and the code are valid for 24 hours and work once. If you did not ask for this, ignore this e-mail; your address stays as it is.',
+  });
+}
+
+/** To a user's former address once they changed it. It does not name the new one: this inbox may be a stranger's now. */
+export function emailChangedMail(to: string, site: string, link: string): Mail {
+  return render({
+    to,
+    subject: `Your e-mail address for ${site} was changed`,
+    intro: `The account on ${site} that used this address now uses another one. This address no longer signs in to it.`,
+    action: `Go to ${site}`,
+    link,
+    outro: `If you did not change it, contact ${site} at once.`,
+  });
+}
+
 /**
  * What to tell a user about one of their sign-in methods, by madAuth's method id: its button on the sign-in
  * page, or else what to do there. A quoted button is spelled exactly as the madAuth dialog's English label

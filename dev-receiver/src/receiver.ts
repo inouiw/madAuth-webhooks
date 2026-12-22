@@ -86,8 +86,15 @@ export function createReceiver(options: ReceiverOptions) {
     }
     const { type, data } = call;
 
-    if (type === 'email.send_verification' || type === 'email.send_password_reset' || type === 'email.send_signin_link') {
-      const what = type === 'email.send_verification' ? 'Confirm your e-mail address' : type === 'email.send_password_reset' ? 'Reset your password' : 'Sign in';
+    if (type === 'email.send_verification' || type === 'email.send_password_reset' || type === 'email.send_signin_link' || type === 'email.send_email_change') {
+      const what =
+        type === 'email.send_verification'
+          ? 'Confirm your e-mail address'
+          : type === 'email.send_password_reset'
+            ? 'Reset your password'
+            : type === 'email.send_email_change'
+              ? 'Confirm your new e-mail address'
+              : 'Sign in';
       log(`\n[webhook] E-mail to ${data.to}: ${what} (${data.site})`);
       log(`  Link: ${data.link}`);
       log(`  Code: ${spaced(data.code)}\n`);
@@ -105,6 +112,12 @@ export function createReceiver(options: ReceiverOptions) {
       const methods = Array.isArray(data.methods) ? data.methods.map(String).join(', ') : '';
       log(`\n[webhook] E-mail to ${data.to}: ${what} (${data.site})${methods ? `, signs in with: ${methods}` : ''}`);
       log(`  Sign in: ${data.link}\n`);
+      return reply(200);
+    }
+    if (type === 'email.send_email_changed') {
+      // To the former address, which the notice doesn't tell the new one.
+      log(`\n[webhook] E-mail to ${data.to}: Your e-mail address was changed (${data.site})`);
+      log(`  Not you? ${data.link}\n`);
       return reply(200);
     }
     if (type === 'user.signing_up') {

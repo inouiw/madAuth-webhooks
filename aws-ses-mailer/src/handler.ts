@@ -7,7 +7,7 @@ import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2';
 import { PublishCommand, SNSClient } from '@aws-sdk/client-sns';
 import { verifyWebhook, webhookKeys, type WebhookKeys } from '@madauth/server/webhook';
 import type { LambdaFunctionURLEvent, LambdaFunctionURLEventWithIAMAuthorizer, LambdaFunctionURLResult } from 'aws-lambda';
-import { alreadyRegisteredMail, noPasswordMail, resetPasswordMail, signInMail, smsText, type Mail, verifyEmailMail } from './templates.js';
+import { alreadyRegisteredMail, emailChangeMail, emailChangedMail, noPasswordMail, resetPasswordMail, signInMail, smsText, type Mail, verifyEmailMail } from './templates.js';
 
 /**
  * Who may call: whoever signs the calls with madAuth's webhook key (v1a) or the shared secret (v1), or, behind a
@@ -163,6 +163,10 @@ function mailFor({ type, data }: Call): Mail | null {
       return alreadyRegisteredMail(data.to, data.site, data.link, methodsOf(data));
     case 'email.send_password_reset_no_password':
       return noPasswordMail(data.to, data.site, data.link, methodsOf(data));
+    case 'email.send_email_change':
+      return emailChangeMail(data.to, data.site, data.link, data.code);
+    case 'email.send_email_changed':
+      return emailChangedMail(data.to, data.site, data.link);
     default:
       return null;
   }

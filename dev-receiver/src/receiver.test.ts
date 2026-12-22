@@ -78,6 +78,21 @@ describe('dev webhook receiver', () => {
     expect(output()).toContain('SMS to +41791234567: Change your phone number (localhost)');
   });
 
+  it('prints the e-mail to a new address with its link and code, and the notice to the former one', async () => {
+    const { send, output } = await start();
+
+    const res = await send('email.send_email_change', { to: 'ada@new.example', link: 'http://localhost:3000/#madauth_change=T', code: '424242', site: 'localhost:3000' });
+    expect(res.status).toBe(200);
+    expect(output()).toContain('E-mail to ada@new.example: Confirm your new e-mail address (localhost:3000)');
+    expect(output()).toContain('Link: http://localhost:3000/#madauth_change=T');
+    expect(output()).toContain('Code: 424 242');
+
+    const notice = await send('email.send_email_changed', { to: 'ada@example.com', link: 'http://localhost:3000/', site: 'localhost:3000' });
+    expect(notice.status).toBe(200);
+    expect(output()).toContain('E-mail to ada@example.com: Your e-mail address was changed (localhost:3000)');
+    expect(output()).toContain('Not you? http://localhost:3000/');
+  });
+
   it('prints the e-mail for a user who has no password to reset, with how they sign in', async () => {
     const { send, output } = await start();
 
