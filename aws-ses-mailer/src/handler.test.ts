@@ -209,6 +209,26 @@ describe('AWS SES mailer', () => {
     }
   });
 
+  it('sends the e-mail to a new address with its link and code, and the notice to the former one without the new one', async () => {
+    const { handler, send } = setup();
+
+    expect(await handler(event('email.send_email_change', { to: 'ada@new.example', link: 'https://app.example.com/#madauth_change=T', code: '424242', site: 'app.example.com' }))).toEqual({ statusCode: 200 });
+    const change = (send.mock.calls[0][0] as unknown as SendEmailCommand).input;
+    expect(change.Destination?.ToAddresses).toEqual(['ada@new.example']);
+    expect(change.Content!.Simple!.Subject?.Data).toBe('Confirm your new e-mail address for app.example.com');
+    for (const part of [change.Content!.Simple!.Body!.Text!.Data, change.Content!.Simple!.Body!.Html!.Data]) {
+      expect(part).toContain('https://app.example.com/#madauth_change=T');
+      expect(part).toContain('424 242');
+      expect(part).toContain('24 hours');
+    }
+
+    expect(await handler(event('email.send_email_changed', { to: 'ada@example.com', link: 'https://app.example.com/', site: 'app.example.com' }))).toEqual({ statusCode: 200 });
+    const notice = (send.mock.calls[1][0] as unknown as SendEmailCommand).input;
+    expect(notice.Destination?.ToAddresses).toEqual(['ada@example.com']);
+    expect(notice.Content!.Simple!.Subject?.Data).toBe('Your e-mail address for app.example.com was changed');
+    expect(notice.Content!.Simple!.Body!.Text!.Data).not.toContain('ada@new.example');
+  });
+
   it('names the e-mail link and the authenticator app among the ways a user signs in', async () => {
     const { handler, send } = setup();
 
