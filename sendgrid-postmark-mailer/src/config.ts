@@ -13,7 +13,7 @@ export function receiverFromEnv(env: Env, fetchImpl?: typeof fetch): { receiver:
   if (!apiKey && !serverToken) return { problem: 'Set SENDGRID_API_KEY or POSTMARK_SERVER_TOKEN.' };
 
   const from = parseSender(setting(env, 'MAIL_FROM') ?? '');
-  if (!from) return { problem: 'Set MAIL_FROM to the sender, e.g. "Example" <no-reply@example.com>.' };
+  if (!from) return { problem: 'Set MAIL_FROM to the sender, e.g. Example <no-reply@example.com>.' };
   const api = apiUrlFromEnv(env, 'SENDGRID_API_URL', 'https://api.sendgrid.com');
   if ('problem' in api) return api;
 
