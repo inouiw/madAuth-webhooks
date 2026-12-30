@@ -5,9 +5,8 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const SHARED = [
-  { from: 'aws-ses-mailer', to: ['sendgrid-postmark-mailer', 'twilio-sms', 'azure-communication-services'], files: ['src/templates.ts', 'src/webhook.ts'] },
-  { from: 'sendgrid-postmark-mailer', to: ['twilio-sms', 'azure-communication-services'], files: ['src/receiver.ts', 'src/receiver.test.ts'] },
-  { from: 'sendgrid-postmark-mailer', to: ['twilio-sms'], files: ['src/server.ts', 'src/server.test.ts'] },
+  { from: 'aws-ses-mailer', to: ['sendgrid-postmark-mailer', 'twilio-sms'], files: ['src/templates.ts', 'src/webhook.ts'] },
+  { from: 'sendgrid-postmark-mailer', to: ['twilio-sms'], files: ['src/receiver.ts', 'src/receiver.test.ts', 'src/server.ts', 'src/server.test.ts'] },
 ];
 
 const path = (folder, file) => fileURLToPath(new URL(`../${folder}/${file}`, import.meta.url));

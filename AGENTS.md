@@ -14,7 +14,6 @@ madAuth-webhooks/
 ├── aws-ses-mailer/  # AWS Lambda (SAM template) that sends e-mails with SES and SMS with SNS
 ├── sendgrid-postmark-mailer/      # Node server that sends e-mails with SendGrid or Postmark
 ├── twilio-sms/                    # Node server that sends SMS with Twilio and passes the other calls on
-├── azure-communication-services/  # Azure Function that sends e-mails and SMS with Azure Communication Services
 └── scripts/         # sync-shared.mjs: keeps the files the receivers share identical
 ```
 

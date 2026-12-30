@@ -12,7 +12,6 @@ This repository holds receivers you can run as they are or copy into your own pr
 | [`aws-ses-mailer`](aws-ses-mailer) | An AWS Lambda function that sends the e-mails with Amazon SES and the SMS codes with Amazon SNS. Comes with an AWS SAM template and step-by-step setup. | Production on AWS |
 | [`sendgrid-postmark-mailer`](sendgrid-postmark-mailer) | A small Node.js server that sends the e-mails with SendGrid or Postmark. | Production on any host |
 | [`twilio-sms`](twilio-sms) | A small Node.js server that sends the SMS codes with Twilio, and passes all other calls on to the receiver that sends the e-mails. | SMS codes, in front of any other receiver |
-| [`azure-communication-services`](azure-communication-services) | An Azure Function that sends the e-mails and SMS codes with Azure Communication Services. **Microsoft retires both on September 30, 2028.** | Existing Azure Communication Services resources |
 
 Each folder stands alone: it has its own `package.json`, tests and README. What they share (the texts, the signature check) is an identical copy in each.
 

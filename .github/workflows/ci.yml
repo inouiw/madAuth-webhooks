@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        receiver: [dev-receiver, aws-ses-mailer, sendgrid-postmark-mailer, twilio-sms, azure-communication-services]
+        receiver: [dev-receiver, aws-ses-mailer, sendgrid-postmark-mailer, twilio-sms]
     defaults:
       run:
         working-directory: ${{ matrix.receiver }}
