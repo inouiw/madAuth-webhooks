@@ -10,8 +10,11 @@ This repository holds receivers you can run as they are or copy into your own pr
 | --- | --- | --- |
 | [`dev-receiver`](dev-receiver) | Prints each e-mail and SMS in the terminal, with its link and code. Can refuse sign-ups by e-mail domain. | Development on your machine |
 | [`aws-ses-mailer`](aws-ses-mailer) | An AWS Lambda function that sends the e-mails with Amazon SES and the SMS codes with Amazon SNS. Comes with an AWS SAM template and step-by-step setup. | Production on AWS |
+| [`sendgrid-postmark-mailer`](sendgrid-postmark-mailer) | A small Node.js server that sends the e-mails with SendGrid or Postmark. | Production on any host |
+| [`twilio-sms`](twilio-sms) | A small Node.js server that sends the SMS codes with Twilio, and passes all other calls on to the receiver that sends the e-mails. | SMS codes, in front of any other receiver |
+| [`azure-communication-services`](azure-communication-services) | An Azure Function that sends the e-mails and SMS codes with Azure Communication Services. **Microsoft retires both on September 30, 2028.** | Existing Azure Communication Services resources |
 
-Each folder stands alone: it has its own `package.json`, tests and README.
+Each folder stands alone: it has its own `package.json`, tests and README. What they share (the texts, the signature check) is an identical copy in each.
 
 ## Start in a minute
 
@@ -42,10 +45,11 @@ A receiver is a small HTTP endpoint. The ones here follow the same rules, and yo
 
 ## Contributing a receiver
 
-Receivers for other mail and SMS services and platforms are welcome, e.g. SMTP, Resend, Postmark, Twilio, Azure Communication Services or Cloudflare Workers.
+Receivers for other mail and SMS services and platforms are welcome, e.g. SMTP, Resend or Cloudflare Workers.
 
 - Put it in a folder of its own, named after what it does, with a README that takes a reader from nothing to a received e-mail.
 - Keep it small and easy to copy: one handler, the e-mail texts in one place, few dependencies.
+- Take the texts, the signature check and the handling of the calls from the existing ones: list the new folder in [`scripts/sync-shared.mjs`](scripts/sync-shared.mjs) and run it, which copies `templates.ts`, `webhook.ts` and `receiver.ts`. What is left to write is the request to your service.
 - Add tests for the signature check and for each call type it handles, and add the folder to the matrix in [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 - Follow the four rules above.
 

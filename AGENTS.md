@@ -11,10 +11,14 @@
 ```
 madAuth-webhooks/
 ├── dev-receiver/    # Prints each e-mail and SMS with its link and code — for development
-└── aws-ses-mailer/  # AWS Lambda (SAM template) that sends e-mails with SES and SMS with SNS
+├── aws-ses-mailer/  # AWS Lambda (SAM template) that sends e-mails with SES and SMS with SNS
+├── sendgrid-postmark-mailer/      # Node server that sends e-mails with SendGrid or Postmark
+├── twilio-sms/                    # Node server that sends SMS with Twilio and passes the other calls on
+├── azure-communication-services/  # Azure Function that sends e-mails and SMS with Azure Communication Services
+└── scripts/         # sync-shared.mjs: keeps the files the receivers share identical
 ```
 
-Each folder stands alone: its own `package.json`, `node_modules`, tests and README. There are no npm workspaces. The webhook calls themselves are defined by madAuth (`inouiw/madAuth`, see `docs/server.md#webhooks` there).
+Each folder stands alone: its own `package.json`, `node_modules`, tests and README. There are no npm workspaces. The files that receivers share (`templates.ts`, `webhook.ts`, `receiver.ts`, `server.ts`, …) are identical copies: edit the one in the folder that `scripts/sync-shared.mjs` names first, then run `node scripts/sync-shared.mjs`; CI fails if a copy differs. The webhook calls themselves are defined by madAuth (`inouiw/madAuth`, see `docs/server.md#webhooks` there).
 
 ## Workflow
 
@@ -29,7 +33,7 @@ Each folder stands alone: its own `package.json`, `node_modules`, tests and READ
 - **After changing the dev receiver, run it against a local madAuth server** (the `server` and `webhooks` launch configs of a madAuth checkout) and trigger the e-mails or SMS you changed. The receiver's `.env` needs the server's `WEBHOOK_SECRET`, and the server's `WEBHOOK_EVENTS` must list the type, or the call fails with 401 or is never sent — check that the link or code is printed and that madAuth reports no failed hand-over.
   - **Stop the processes when you are done testing**, so the ports are free for the next agent session.
   - **If a port is already in use, do not kill the occupying process on your own** — it may belong to another still-running agent session. Ask the user first.
-- **Keep both receivers in step with madAuth.** When madAuth adds or renames a webhook type, handle it in both receivers, keep accepting the old names while released madAuth versions still send them, and update the READMEs.
+- **Keep all receivers in step with madAuth.** When madAuth adds or renames a webhook type, handle it in `dev-receiver` and in the shared `webhook.ts` and `templates.ts` (all others), keep accepting the old names while released madAuth versions still send them, and update the READMEs.
 - **Check for missing AWS permissions.** Locally, code runs with your own AWS credentials, which are broader than the deployed Lambda role. For every new or changed AWS call (SES, SNS, …), verify that the policy in `aws-ses-mailer/template.yaml` grants it — and in madAuth's `site/infra/lib/site-stack.ts`, which bundles `aws-ses-mailer/src/handler.ts` into the madauth.com stack with its own IAM policy. Moving or renaming that handler breaks madAuth's infra build too.
 
 ### Coding guidelines
@@ -40,7 +44,7 @@ Each folder stands alone: its own `package.json`, `node_modules`, tests and READ
 
 ### Testing
 
-In every folder you change, run `npm run typecheck` and `npm test` before considering a task done. After changing `aws-ses-mailer/template.yaml`, also run `sam validate --lint` in that folder.
+In every folder you change, run `npm run typecheck`, `npm test` and, if it has one, `npm run build` before considering a task done, and `node scripts/sync-shared.mjs --check` at the root. After changing `aws-ses-mailer/template.yaml`, also run `sam validate --lint` in that folder.
 
 ### Documentation
 
