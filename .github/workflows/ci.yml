@@ -9,11 +9,21 @@ permissions:
   contents: read
 
 jobs:
+  # The files the receivers share are the same in each folder.
+  shared:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node scripts/sync-shared.mjs --check
+
   test:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        receiver: [dev-receiver, aws-ses-mailer]
+        receiver: [dev-receiver, aws-ses-mailer, sendgrid-postmark-mailer, twilio-sms]
     defaults:
       run:
         working-directory: ${{ matrix.receiver }}
@@ -27,3 +37,4 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - run: npm run build --if-present
