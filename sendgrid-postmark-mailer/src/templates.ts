@@ -95,6 +95,49 @@ export function emailChangedMail(to: string, site: string, link: string): Mail {
   });
 }
 
+/** A point in time for a reader whose time zone is unknown, e.g. `31 December 2026 at 14:05 UTC`; `unknown` without one. */
+const utcTime = (time: unknown, language: 'en' | 'de'): string =>
+  typeof time === 'number' && Number.isFinite(time)
+    ? `${new Intl.DateTimeFormat(language === 'de' ? 'de' : 'en-GB', { dateStyle: 'long', timeStyle: 'short', timeZone: 'UTC' }).format(time)} UTC`
+    : language === 'de'
+      ? 'unbekannt'
+      : 'unknown';
+
+/**
+ * To a user as whom someone of the site's staff uses the app (madAuth 0.7.17 or newer), before they start. It doesn't
+ * name that person. `reason` is what they wrote for the user, if anything. In German for a German `locale`.
+ */
+export function impersonatedMail(to: string, site: string, options: { reason?: string; startedAt?: number; expiresAt?: number; locale?: string }): Mail {
+  const { reason, startedAt, expiresAt, locale } = options;
+  const language = /^de\b/i.test(locale ?? '') ? 'de' : 'en';
+  const [start, end] = [utcTime(startedAt, language), utcTime(expiresAt, language)];
+  const mail =
+    language === 'de'
+      ? {
+          subject: `Der Support greift auf Ihr Konto bei ${site} zu`,
+          intro: `Eine dazu berechtigte Person von ${site} verwendet die App in Ihrem Namen, z. B. um Ihnen bei einem Problem zu helfen. Sie sieht, was Sie sehen. Ihr Passwort, Ihre E-Mail-Adresse und Ihre Anmeldemethoden kann sie nicht ändern.`,
+          facts: [...(reason ? [`Grund: ${reason}`] : []), `Beginn: ${start}`, `Ende: spätestens ${end}`],
+          outro: `Sie können den Zugriff in Ihrem Konto in der Liste Ihrer Sitzungen beenden, falls ${site} sie anzeigt. Wenn Sie damit nicht gerechnet haben, wenden Sie sich an ${site}.`,
+        }
+      : {
+          subject: `Support access to your account on ${site}`,
+          intro: `An authorized person at ${site} is using the app as you, e.g. to help you with a problem. They see what you see. They can't change your password, your e-mail address or how you sign in.`,
+          facts: [...(reason ? [`Reason: ${reason}`] : []), `Start: ${start}`, `End: ${end} at the latest`],
+          outro: `You can end the access in the list of your sessions in your account, if ${site} shows it. If you did not expect this, contact ${site}.`,
+        };
+  return {
+    to,
+    subject: mail.subject,
+    text: [mail.intro, '', ...mail.facts, '', mail.outro].join('\n'),
+    html: `<!doctype html>
+<html lang="${language}"><body style="font-family:system-ui,sans-serif;line-height:1.5;color:#111">
+<p>${escapeHtml(mail.intro)}</p>
+<p>${mail.facts.map(escapeHtml).join('<br>')}</p>
+<p style="color:#555">${escapeHtml(mail.outro)}</p>
+</body></html>`,
+  };
+}
+
 /**
  * What to tell a user about one of their sign-in methods, by madAuth's method id: its button on the sign-in
  * page, or else what to do there. A quoted button is spelled exactly as the madAuth dialog's English label

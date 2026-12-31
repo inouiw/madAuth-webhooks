@@ -77,10 +77,10 @@ Set these on the madAuth server and restart it:
 
 ```
 WEBHOOK_URL=https://mailer.example.com/webhook
-WEBHOOK_EVENTS=email.send_verification,email.send_password_reset,email.send_signin_link,email.send_already_registered,email.send_password_reset_no_password,email.send_email_change,email.send_email_changed
+WEBHOOK_EVENTS=email.send_verification,email.send_password_reset,email.send_signin_link,email.send_already_registered,email.send_password_reset_no_password,email.send_email_change,email.send_email_changed,email.send_impersonated
 ```
 
-`email.send_signin_link` switches the passwordless e-mail link on; leave it out to keep it off. `email.send_email_change` and `email.send_email_changed` let users change their address (madAuth 0.7.14 or newer). The names from before madAuth 0.5 (`email.verify`, …) work too.
+`email.send_signin_link` switches the passwordless e-mail link on; leave it out to keep it off. `email.send_email_change` and `email.send_email_changed` let users change their address (madAuth 0.7.14 or newer), and `email.send_impersonated` tells a user that someone acts as them (0.7.17 or newer); leave them out on an older server, which refuses types it doesn't know. The names from before madAuth 0.5 (`email.verify`, …) work too.
 
 ## 5. Test
 
@@ -95,4 +95,4 @@ Sign up in your app with an address you can read. If no e-mail arrives:
 
 ## Changing the e-mails
 
-Edit [`src/templates.ts`](src/templates.ts) and build again. Each call contains the user's language as `data.locale` (e.g. `de-CH`), if you want to send translated e-mails.
+Edit [`src/templates.ts`](src/templates.ts) and build again. Each call contains the user's language as `data.locale` (e.g. `de-CH`), if you want to send translated e-mails. The notice of an impersonation (`email.send_impersonated`) is in German for a German locale already; its locale is the one of the person who acts as the user.
