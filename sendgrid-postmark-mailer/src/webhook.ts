@@ -2,7 +2,7 @@
 // the e-mail or SMS it asks for. The receivers of madAuth-webhooks share this file and templates.ts as identical
 // copies (scripts/sync-shared.mjs there); in a copy of your own, change them as you like.
 import { verifyWebhook, webhookKeys, type WebhookKeys } from '@madauth/server/webhook';
-import { alreadyRegisteredMail, emailChangeMail, emailChangedMail, impersonatedMail, noPasswordMail, resetPasswordMail, signInMail, smsText, type Mail, verifyEmailMail } from './templates.js';
+import { alreadyRegisteredMail, emailChangeMail, emailChangedMail, impersonatedMail, noAccountMail, noPasswordMail, resetPasswordMail, signInHintMail, signInMail, smsText, type Mail, verifyEmailMail } from './templates.js';
 
 /** How the signatures are checked, made once at the start; with a `problem`, every call is refused with 500. */
 export type SignatureGate = { keys?: WebhookKeys; secret?: string } | { problem: string };
@@ -110,6 +110,10 @@ function mailFor({ type, data }: Call): Mail | null {
       return alreadyRegisteredMail(data.to, data.site, data.link, methodsOf(data));
     case 'email.send_password_reset_no_password':
       return noPasswordMail(data.to, data.site, data.link, methodsOf(data));
+    case 'email.send_sign_in_hint':
+      return signInHintMail(data.to, data.site, data.link, methodsOf(data));
+    case 'email.send_no_account':
+      return noAccountMail(data.to, data.site, data.link);
     case 'email.send_email_change':
       return emailChangeMail(data.to, data.site, data.link, data.code);
     case 'email.send_email_changed':

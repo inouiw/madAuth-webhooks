@@ -77,10 +77,10 @@ Set these on the madAuth server and restart it:
 
 ```
 WEBHOOK_URL=https://mailer.example.com/webhook
-WEBHOOK_EVENTS=email.send_verification,email.send_password_reset,email.send_signin_link,email.send_already_registered,email.send_password_reset_no_password,email.send_email_change,email.send_email_changed,email.send_impersonated
+WEBHOOK_EVENTS=email.send_verification,email.send_password_reset,email.send_signin_link,email.send_already_registered,email.send_password_reset_no_password,email.send_email_change,email.send_email_changed,email.send_sign_in_hint,email.send_no_account,email.send_impersonated
 ```
 
-`email.send_signin_link` switches the passwordless e-mail link on; leave it out to keep it off. `email.send_email_change` and `email.send_email_changed` let users change their address (madAuth 0.7.14 or newer), and `email.send_impersonated` tells a user that someone acts as them (0.7.17 or newer); leave them out on an older server, which refuses types it doesn't know. The names from before madAuth 0.5 (`email.verify`, …) work too.
+`email.send_signin_link` switches the passwordless e-mail link on; leave it out to keep it off. `email.send_email_change` and `email.send_email_changed` let users change their address (madAuth 0.7.14 or newer), and `email.send_impersonated` tells a user that someone acts as them (0.7.17 or newer); leave them out on an older server, which refuses types it doesn't know. `email.send_sign_in_hint` and `email.send_no_account` are the sign-in hint of a madAuth newer than 0.7.17: after a sign-in that failed, the address is told how it signs in, or that it has no account. Leave `email.send_no_account` out to never write to an address without an account, and both out on an older server. The names from before madAuth 0.5 (`email.verify`, …) work too.
 
 ## 5. Test
 

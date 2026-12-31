@@ -119,6 +119,18 @@ describe('dev webhook receiver', () => {
     expect(output()).toContain('Sign in: http://localhost:3000/');
   });
 
+  it('prints the sign-in hint with how the user signs in, and the one for an address without an account', async () => {
+    const { send, output } = await start();
+
+    const hint = await send('email.send_sign_in_hint', { to: 'ada@example.com', link: 'http://localhost:3000/', site: 'localhost:3000', methods: ['passkey'], user: { id: 'usr_1', name: 'Ada' } });
+    const none = await send('email.send_no_account', { to: 'nobody@example.com', link: 'http://localhost:3000/', site: 'localhost:3000' });
+
+    expect(hint.status).toBe(200);
+    expect(none.status).toBe(200);
+    expect(output()).toContain('E-mail to ada@example.com: How you sign in (localhost:3000), signs in with: passkey');
+    expect(output()).toContain('E-mail to nobody@example.com: There is no account for this address (localhost:3000)');
+  });
+
   it('prints the "already registered" e-mail with how the user signs in', async () => {
     const { send, output } = await start();
 

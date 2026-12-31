@@ -50,6 +50,8 @@ describe('the calls', () => {
     ['email.send_already_registered', account, 'You already have an account on app.example.com'],
     ['email.send_password_reset_no_password', account, 'You sign in to app.example.com with Google'],
     ['email.send_email_changed', account, 'Your e-mail address for app.example.com was changed'],
+    ['email.send_sign_in_hint', account, 'How you sign in to app.example.com'],
+    ['email.send_no_account', account, 'No account on app.example.com for this e-mail address'],
     // The names before madAuth 0.5.
     ['email.verify', withCode, 'Confirm your e-mail address for app.example.com'],
     ['email.reset', withCode, 'Reset your password for app.example.com'],

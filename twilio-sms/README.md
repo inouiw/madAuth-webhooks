@@ -79,7 +79,7 @@ Set `WEBHOOK_URL` on the madAuth server to this receiver, add `sms.send_code` to
 
 ```
 WEBHOOK_URL=https://sms.example.com/webhook
-WEBHOOK_EVENTS=email.send_verification,email.send_password_reset,email.send_signin_link,email.send_already_registered,email.send_password_reset_no_password,email.send_email_change,email.send_email_changed,email.send_impersonated,sms.send_code
+WEBHOOK_EVENTS=email.send_verification,email.send_password_reset,email.send_signin_link,email.send_already_registered,email.send_password_reset_no_password,email.send_email_change,email.send_email_changed,email.send_sign_in_hint,email.send_no_account,email.send_impersonated,sms.send_code
 ```
 
 A madAuth server from before 0.5 calls it `sms.code`, which works too.
