@@ -120,6 +120,12 @@ export function createReceiver(options: ReceiverOptions) {
       log(`  Not you? ${data.link}\n`);
       return reply(200);
     }
+    if (type === 'email.send_impersonated') {
+      log(`\n[webhook] E-mail to ${data.to}: Someone is using the app as you (${data.site})`);
+      if (data.reason) log(`  Reason: ${data.reason}`);
+      log(`  Ends: ${new Date(data.expiresAt).toLocaleString()} at the latest\n`);
+      return reply(200);
+    }
     if (type === 'user.signing_up') {
       const domain = String(data.email).split('@').pop()!.toLowerCase();
       const allowed = !options.allowedDomains?.length || options.allowedDomains.includes(domain);

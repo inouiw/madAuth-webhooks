@@ -93,6 +93,22 @@ describe('dev webhook receiver', () => {
     expect(output()).toContain('Not you? http://localhost:3000/');
   });
 
+  it('prints the notice of an impersonation and its event, with the reason', async () => {
+    const { send, output } = await start();
+    const about = { reason: 'Ticket 4711', startedAt: Date.UTC(2026, 11, 31, 14, 5), expiresAt: Date.UTC(2026, 11, 31, 14, 35) };
+
+    const mail = await send('email.send_impersonated', { to: 'ada@example.com', user: { id: 'usr_1', name: 'Ada' }, site: 'localhost:3000', locale: 'en', ...about });
+    expect(mail.status).toBe(200);
+    expect(output()).toContain('E-mail to ada@example.com: Someone is using the app as you (localhost:3000)');
+    expect(output()).toContain('  Reason: Ticket 4711');
+    expect(output()).toContain('  Ends: ');
+
+    const event = await send('user.impersonated', { user: { id: 'usr_1', email: 'ada@example.com' }, by: 'support@example.com', actorId: 'usr_2', session: { id: 'ses_1' }, ...about });
+    expect(event.status).toBe(204);
+    expect(output()).toContain('user.impersonated: ada@example.com (by: support@example.com, actorId: usr_2, reason: Ticket 4711');
+    expect(output()).toContain('session: ses_1');
+  });
+
   it('prints the e-mail for a user who has no password to reset, with how they sign in', async () => {
     const { send, output } = await start();
 

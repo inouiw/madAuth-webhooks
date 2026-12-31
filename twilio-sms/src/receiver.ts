@@ -58,8 +58,8 @@ export function createReceiver(options: ReceiverOptions) {
       log.error(why);
       return { status: 400 };
     };
-    // The texts need both; a message without them must not count as sent.
-    if (call.type.startsWith('email.send_') && !(isText(call.data.to) && isText(call.data.link))) {
+    // The texts need both, but for the notice of an impersonation, which has no link; a message without them must not count as sent.
+    if (call.type.startsWith('email.send_') && !(isText(call.data.to) && (isText(call.data.link) || call.type === 'email.send_impersonated'))) {
       return refuse(`"${call.type}" arrived without an address or a link: is the madAuth server newer than this receiver?`);
     }
     const message = messageOf(call);

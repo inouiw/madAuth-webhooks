@@ -229,6 +229,28 @@ describe('AWS SES mailer', () => {
     expect(notice.Content!.Simple!.Body!.Text!.Data).not.toContain('ada@new.example');
   });
 
+  it('tells a user that someone acts as them, with the reason, in English or German', async () => {
+    const { handler, send } = setup();
+    const data = { to: 'ada@example.com', user: { id: 'usr_1', name: 'Ada' }, site: 'app.example.com', startedAt: Date.UTC(2026, 11, 31, 14, 5), expiresAt: Date.UTC(2026, 11, 31, 14, 35) };
+
+    expect(await handler(event('email.send_impersonated', { ...data, locale: 'en-US', reason: 'Ticket <b>4711</b>' }))).toEqual({ statusCode: 200 });
+    expect(await handler(event('email.send_impersonated', { ...data, locale: 'de-CH' }))).toEqual({ statusCode: 200 });
+
+    const [english, german] = send.mock.calls.map((call) => (call[0] as unknown as SendEmailCommand).input);
+    expect(english.Destination?.ToAddresses).toEqual(['ada@example.com']);
+    const parts = (mail: typeof english) => [mail.Content!.Simple!.Subject!.Data!, mail.Content!.Simple!.Body!.Text!.Data!, mail.Content!.Simple!.Body!.Html!.Data!];
+    const [subject, text, html] = parts(english);
+    expect(subject).toBe('Support access to your account on app.example.com');
+    expect(text).toContain('Reason: Ticket <b>4711</b>');
+    expect(html).toContain('Reason: Ticket &lt;b&gt;4711&lt;/b&gt;');
+    expect(text).toMatch(/Start: 31 December 2026.* 14:05 UTC\nEnd: 31 December 2026.* 14:35 UTC at the latest/);
+    const [betreff, inhalt, inhaltHtml] = parts(german);
+    expect(betreff).toBe('Der Support greift auf Ihr Konto bei app.example.com zu');
+    expect(inhalt).toMatch(/Beginn: 31\. Dezember 2026.* 14:05 UTC/);
+    expect(inhalt).not.toContain('Grund');
+    expect(inhaltHtml).toContain('<html lang="de">');
+  });
+
   it('names the e-mail link and the authenticator app among the ways a user signs in', async () => {
     const { handler, send } = setup();
 
