@@ -33,6 +33,15 @@ const account = { to: 'ada@example.com', link: 'https://app.example.com/', site:
 const sms = { to: '+41791234567', code: '355069', purpose: 'signin', site: 'app.example.com' };
 
 describe('the calls', () => {
+  it('sends the notice of an impersonation, which has no link', async () => {
+    const { receive, sendMail } = setup();
+    const data = { to: 'ada@example.com', site: 'app.example.com', reason: 'Ticket 4711', startedAt: 1, expiresAt: 2, locale: 'en' };
+
+    expect(await receive(call('email.send_impersonated', data))).toEqual({ status: 200 });
+    expect(sendMail.mock.calls[0]![0]).toMatchObject({ to: 'ada@example.com', subject: 'Support access to your account on app.example.com', text: expect.stringContaining('Reason: Ticket 4711') });
+    expect((await receive(call('email.send_impersonated', { ...data, to: undefined }))).status).toBe(400);
+  });
+
   it.each([
     ['email.send_verification', withCode, 'Confirm your e-mail address for app.example.com'],
     ['email.send_password_reset', withCode, 'Reset your password for app.example.com'],
