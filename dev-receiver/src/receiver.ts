@@ -114,6 +114,18 @@ export function createReceiver(options: ReceiverOptions) {
       log(`  Sign in: ${data.link}\n`);
       return reply(200);
     }
+    if (type === 'email.send_sign_in_hint') {
+      const methods = Array.isArray(data.methods) ? data.methods.map(String).join(', ') : '';
+      log(`\n[webhook] E-mail to ${data.to}: How you sign in (${data.site})${methods ? `, signs in with: ${methods}` : ''}`);
+      log(`  Sign in: ${data.link}\n`);
+      return reply(200);
+    }
+    if (type === 'email.send_no_account') {
+      // To an address nobody signs in with, perhaps a stranger's: the call names no user.
+      log(`\n[webhook] E-mail to ${data.to}: There is no account for this address (${data.site})`);
+      log(`  Sign in: ${data.link}\n`);
+      return reply(200);
+    }
     if (type === 'email.send_email_changed') {
       // To the former address, which the notice doesn't tell the new one.
       log(`\n[webhook] E-mail to ${data.to}: Your e-mail address was changed (${data.site})`);

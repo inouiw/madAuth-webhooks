@@ -150,6 +150,7 @@ function describeMethod(method: string): { name: string; label: string } & ({ bu
   if (method === 'email-link') return { name: 'an e-mail link', label: 'a link sent to this address', action: 'Choose "Email link" on the sign-in page.' };
   if (method === 'authenticator') return { name: 'an authenticator app', label: 'a code from your authenticator app', action: 'Choose "Authenticator app" on the sign-in page.' };
   if (method === 'passkey') return { name: 'a passkey', label: 'a passkey', button: 'Sign in with a passkey' };
+  if (method === 'password') return { name: 'a password', label: 'a password', action: 'Enter this address and your password on the sign-in page; "Forgot password?" there sets a new one.' };
   return { name: method, label: method, action: `Sign in with ${method} on the sign-in page.` };
 }
 
@@ -158,7 +159,11 @@ function describeMethod(method: string): { name: string; label: string } & ({ bu
  * that say so. Null if the methods are unknown (an older madAuth) or include a password.
  */
 function passwordlessHint(methods: string[]): { names: string; labels: string; actions: string } | null {
-  if (!methods.length || methods.includes('password')) return null;
+  return !methods.length || methods.includes('password') ? null : describeMethods(methods);
+}
+
+/** The names of the methods (e.g. `["google", "passkey"]`), and what to do with each on the sign-in page. */
+function describeMethods(methods: string[]): { names: string; labels: string; actions: string } {
   // `totp` is the authenticator app's id before madAuth 0.6.
   const described = [...new Set(methods.map((method) => (method === 'totp' ? 'authenticator' : method)))].map(describeMethod);
   // The buttons share one sentence, in the place of the first one, so the actions keep the order of the methods.
@@ -195,6 +200,34 @@ export function alreadyRegisteredMail(to: string, site: string, link: string, me
 export function smsText(site: string, code: string, purpose: string | undefined): string {
   const what = purpose === 'setup' ? 'to confirm your phone number' : purpose === 'approve' ? 'to change your phone number' : 'to sign in';
   return `${spaceCode(code)} is your code ${what} for ${site}. It is valid for 10 minutes.`;
+}
+
+/**
+ * The sign-in hint for an address that has an account: someone who couldn't sign in asked how it signs in.
+ * `methods` is how, as madAuth sends it (e.g. `["passkey"]`); empty when no method of theirs signs in right now.
+ */
+export function signInHintMail(to: string, site: string, link: string, methods: string[] = []): Mail {
+  const hint = methods.length ? describeMethods(methods) : null;
+  return render({
+    to,
+    subject: `How you sign in to ${site}`,
+    intro: `Someone, probably you, asked how this e-mail address signs in to ${site}. It has an account${hint ? `, which signs in with ${hint.labels}.` : '.'}`,
+    action: `Sign in to ${site}`,
+    link,
+    outro: `${hint ? `${hint.actions} ` : ''}If this was not you, ignore this e-mail.`,
+  });
+}
+
+/** The sign-in hint for an address nobody signs in with: it may be a stranger's, so it says little and asks nothing. */
+export function noAccountMail(to: string, site: string, link: string): Mail {
+  return render({
+    to,
+    subject: `No account on ${site} for this e-mail address`,
+    intro: `Someone, probably you, tried to sign in to ${site} with this e-mail address. There is no account for it. If you have an account there, it uses another address.`,
+    action: `Go to ${site}`,
+    link,
+    outro: 'If this was not you, ignore this e-mail: nothing was created.',
+  });
 }
 
 /** "Forgot password?" for a user without a password: madAuth sends no reset, the user is told how they sign in. */

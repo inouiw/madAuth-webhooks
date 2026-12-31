@@ -45,10 +45,10 @@ It checks each call's signature:
 The madAuth server only sends the types listed in its `WEBHOOK_EVENTS`. To see everything here, list them all on the server:
 
 ```
-WEBHOOK_EVENTS=email.send_verification,email.send_password_reset,email.send_signin_link,email.send_already_registered,email.send_password_reset_no_password,email.send_email_change,email.send_email_changed,email.send_impersonated,sms.send_code,user.signing_up,user.signed_up,user.email_verified,user.email_changed,user.password_reset,user.password_changed,user.signed_in,user.session_ended,user.deleted,user.claims_changed,user.second_factor_enabled,user.second_factor_disabled,user.recovery_code_used,user.method_added,user.method_removed,user.sign_in_reset,user.impersonated,user.api_key_created,user.api_key_revoked
+WEBHOOK_EVENTS=email.send_verification,email.send_password_reset,email.send_signin_link,email.send_already_registered,email.send_password_reset_no_password,email.send_email_change,email.send_email_changed,email.send_sign_in_hint,email.send_no_account,email.send_impersonated,sms.send_code,user.signing_up,user.signed_up,user.email_verified,user.email_changed,user.password_reset,user.password_changed,user.signed_in,user.session_ended,user.deleted,user.claims_changed,user.second_factor_enabled,user.second_factor_disabled,user.recovery_code_used,user.method_added,user.method_removed,user.sign_in_reset,user.impersonated,user.api_key_created,user.api_key_revoked
 ```
 
-`email.send_impersonated` and `user.impersonated` need madAuth 0.7.17; an older server refuses types it doesn't know.
+`email.send_impersonated` and `user.impersonated` need madAuth 0.7.17; an older server refuses types it doesn't know. `email.send_sign_in_hint` and `email.send_no_account` are the sign-in hint of a madAuth newer than 0.7.17: after a sign-in that failed, the address is told how it signs in, or that it has no account. Leave `email.send_no_account` out to never write to an address without an account, and both out on an older server.
 
 `user.signed_in` shows the new session's id and device (browser, system, IP address) and `user.session_ended` which session ended and why (madAuth 0.7.5). Objects with an id and a name (an API key, a passkey) are printed as `name (id)`.
 

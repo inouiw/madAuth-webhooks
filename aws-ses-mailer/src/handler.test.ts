@@ -141,6 +141,32 @@ describe('AWS SES mailer', () => {
     expect(input.Content!.Simple!.Subject?.Data).toBe('You already have an account on app.example.com');
   });
 
+  it('sends the sign-in hint: how an address with an account signs in, a password included', async () => {
+    const { handler, send } = setup();
+
+    await handler(event('email.send_sign_in_hint', { to: 'ada@example.com', link: 'https://app.example.com/', site: 'app.example.com', methods: ['password', 'passkey'] }));
+    await handler(event('email.send_sign_in_hint', { to: 'ada@example.com', link: 'https://app.example.com/', site: 'app.example.com', methods: [] }));
+
+    const [first, second] = send.mock.calls.map((call) => (call[0] as unknown as SendEmailCommand).input.Content!.Simple!);
+    expect(first.Subject?.Data).toBe('How you sign in to app.example.com');
+    expect(first.Body!.Text!.Data).toContain('It has an account, which signs in with a password or a passkey.');
+    expect(first.Body!.Text!.Data).toContain('"Forgot password?" there sets a new one.');
+    expect(first.Body!.Text!.Data).toContain('Use "Sign in with a passkey" on the sign-in page.');
+    // No method of theirs signs in right now (an admin switched it off): the account is named, no method.
+    expect(second.Body!.Text!.Data).toContain('It has an account.');
+  });
+
+  it('tells an address without an account so, without a user in the call', async () => {
+    const { handler, send } = setup();
+
+    expect(await handler(event('email.send_no_account', { to: 'nobody@example.com', link: 'https://app.example.com/', site: 'app.example.com' }))).toEqual({ statusCode: 200 });
+
+    const input = (send.mock.calls[0][0] as unknown as SendEmailCommand).input;
+    expect(input.Destination!.ToAddresses).toEqual(['nobody@example.com']);
+    expect(input.Content!.Simple!.Subject?.Data).toBe('No account on app.example.com for this e-mail address');
+    expect(input.Content!.Simple!.Body!.Text!.Data).toContain('There is no account for it.');
+  });
+
   it('tells a Google user who asked for a reset that there is no password, and how they sign in', async () => {
     const { handler, send } = setup();
 
